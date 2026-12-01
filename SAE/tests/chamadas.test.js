@@ -1,0 +1,8 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {chromium}=require('playwright');const {servidor}=require('./servidor');
+test('voz e vídeo com dispositivos simulados e consentimento duplo', {timeout:40000}, async t=>{
+ const url=await servidor(t,{ELO_CHAMADAS:'1'});const browser=await chromium.launch({executablePath:process.env.ELO_CHROME||undefined,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});t.after(()=>browser.close());
+ const a=await (await browser.newContext({permissions:['camera','microphone']})).newPage();const b=await (await browser.newContext({permissions:['camera','microphone']})).newPage();a.setDefaultTimeout(9000);b.setDefaultTimeout(9000);
+ for(const [p,role] of [[a,'Buscar apoio'],[b,'Oferecer apoio']]){await p.goto(url);await p.getByRole('button',{name:role}).click();await p.locator('#aceite').check();await p.locator('#regras-entrar').click();}
+ await a.locator('#chamada-voz').waitFor();
+ for(const modo of ['voz','video']){await a.locator('#chamada-'+modo).click();await a.locator('#chamada-aceitar').click();await b.locator('#chamada-aceitar').waitFor();assert.equal(await b.locator('#video-local').evaluate(v=>!!v.srcObject),false);await b.locator('#chamada-aceitar').click();await a.getByText('Chamada conectada',{exact:true}).waitFor();await b.getByText('Chamada conectada',{exact:true}).waitFor();assert.ok(await a.locator('#video-remoto').evaluate(v=>v.srcObject.getTracks().length>0));await a.locator('#chamada-fim').click();await b.locator('#chamada-dialog').waitFor({state:'hidden'});assert.equal(await b.locator('#video-local').evaluate(v=>v.srcObject),null);}
+});

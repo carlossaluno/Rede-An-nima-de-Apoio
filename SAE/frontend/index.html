@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <meta name="description" content="SAE — Sistema de Ajuda Estudantil. Rede anônima de apoio emocional entre estudantes do IFPI Campus Piripiri.">
+  <title>SAE — Sistema de Ajuda Estudantil</title>
+  <link rel="icon" type="image/svg+xml" href="/icones/heart-handshake.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/sae-v2.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/main.js" type="module"></script>
+</head>
+<body>
+  <a class="salto" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="container barra-topo">
+      <a class="marca" href="/" data-rota>
+        <span class="marca-simbolo"><span class="icone i-heart-handshake" aria-hidden="true"></span></span>
+        <span class="marca-nome">SAE<small>Sistema de Ajuda Estudantil</small></span>
+      </a>
+      <nav id="menu" class="menu" aria-label="Principal">
+        <a href="/" data-rota>Início</a>
+        <a href="/profissionais" data-rota>Profissionais</a>
+        <a href="/sobre" data-rota>Sobre o projeto</a>
+        <a href="/bem-estar" data-rota>Bem-estar</a>
+      </nav>
+      <div class="topo-acoes">
+        <button class="botao-icone" id="tema" type="button" aria-label="Ativar modo escuro"><span class="icone i-moon" aria-hidden="true"></span></button>
+        <button class="botao botao-ajuda" type="button" aria-label="Preciso de ajuda" data-ajuda><span class="icone i-life-buoy" aria-hidden="true"></span><span>Preciso de ajuda</span></button>
+        <button class="botao-icone menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span class="icone i-menu" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <div data-pagina="/" id="inicio">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-texto">
+            <p class="sobretitulo"><span class="icone i-heart-handshake" aria-hidden="true"></span> ACOLHIMENTO ESTUDANTIL</p>
+            <h1>Um lugar para <em>ser ouvido.</em></h1>
+            <p class="introducao">Converse, desabafe ou encontre apoio. No seu tempo.</p>
+            <div class="privacidade-hero"><span><i class="icone i-shield-check" aria-hidden="true"></i> Sem cadastro</span><span><i class="icone i-lock-keyhole" aria-hidden="true"></i> Conversas privadas</span></div>
+          </div>
+          <figure class="hero-foto">
+            <img src="/assets/images/acolhimento.jpg" width="1536" height="1024" alt="Duas pessoas, vistas de costas, sentadas juntas em um pátio arborizado" fetchpriority="high">
+            <figcaption><span class="icone i-heart" aria-hidden="true"></span> Foto ilustrativa</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="container entrada" id="participar" aria-label="Escolha como participar">
+        <article class="cartao papel estudante">
+          <div class="selo"><span class="icone i-message-circle" aria-hidden="true"></span></div>
+          <div><h2>Preciso conversar</h2><p>Conversa anônima com outro estudante.</p></div>
+          <button class="botao primario" type="button" data-papel="estudante">Buscar apoio</button>
+        </article>
+        <article class="cartao papel ouvinte">
+          <div class="selo"><span class="icone i-ear" aria-hidden="true"></span></div>
+          <div><h2>Quero ouvir</h2><p>Ofereça escuta a quem precisa.</p></div>
+          <button class="botao secundario" type="button" data-papel="ouvinte">Oferecer apoio</button>
+        </article>
+        <article class="cartao papel assistente-ia">
+          <div class="selo"><span class="icone i-messages-square" aria-hidden="true"></span></div>
+          <div><h2>Conversar com IA</h2><p>Assistente virtual, sem fila de espera.</p></div>
+          <button class="botao secundario" type="button" data-papel="ia">Conversar com IA</button>
+        </article>
+        <article class="cartao papel profissional"><div class="selo"><span class="icone i-shield-check" aria-hidden="true"></span></div><div><h2>Apoio profissional</h2><p>Conheça o canal de profissionais verificados.</p></div><a class="botao contorno" href="/profissionais" data-rota>Ver opções</a></article>
+      </section>
+      <details class="container detalhes-inicio"><summary>Como funciona · Privacidade · Perguntas frequentes</summary>
+      <section class="como faixa" id="como-funciona">
+        <div class="container">
+          <p class="sobretitulo">COMO FUNCIONA</p>
+          <h2>Da fila à conversa</h2>
+          <div class="passos">
+            <article><span class="icone i-user-round" aria-hidden="true"></span><h3>Escolha seu papel</h3><p>Decida se quer conversar ou oferecer escuta. Você recebe um apelido temporário ao aceitar os combinados.</p></article>
+            <article><span class="icone i-users-round" aria-hidden="true"></span><h3>Encontre alguém</h3><p>A fila aproxima estudantes e ouvintes por ordem de chegada. Você pode cancelar a espera.</p></article>
+            <article><span class="icone i-messages-square" aria-hidden="true"></span><h3>Converse em particular</h3><p>A sala é reservada para duas pessoas. Ao encerrar, as mensagens são apagadas do sistema.</p></article>
+          </div>
+        </div>
+      </section>
+      <section class="container faixa grade-info" id="seguranca">
+        <div>
+          <p class="sobretitulo">SEGURANÇA E CONVIVÊNCIA</p><h2>Privacidade durante a conversa</h2>
+          <p>O apelido temporário permite falar no seu ritmo sem informar quem você é. Preserve também a privacidade de quem conversa com você.</p>
+          <a class="botao contorno" href="/sobre" data-rota>Conheça o projeto</a>
+        </div>
+        <ul class="lista-info">
+          <li><span class="icone i-shield-check" aria-hidden="true"></span><div><h3>Cuide dos seus dados</h3><p>Evite compartilhar nome, matrícula, endereço, contato e perfis pessoais. A outra pessoa ainda pode copiar o que receber.</p></div></li>
+          <li><span class="icone i-heart-handshake" aria-hidden="true"></span><div><h3>Respeite os limites</h3><p>Ouça sem julgar e peça permissão antes de tocar em temas delicados. Você pode encerrar ou denunciar a conversa a qualquer momento.</p></div></li>
+          <li><span class="icone i-message-circle-warning" aria-hidden="true"></span><div><h3>Conte com os canais adequados</h3><p>Filtros por palavras-chave podem falhar ou sinalizar mensagens por engano. O acolhimento por colegas tem limites. Procure ajuda profissional quando precisar.</p></div></li>
+        </ul>
+      </section>
+      <section class="faq faixa">
+        <div class="container grade-info">
+          <div><p class="sobretitulo">PERGUNTAS FREQUENTES</p><h2>Dúvidas antes de entrar?</h2></div>
+          <div class="perguntas">
+            <details><summary>Preciso criar uma conta?</summary><p>Você entra com um apelido temporário gerado pelo sistema, sem fornecer dados de cadastro.</p></details>
+            <details><summary>Quem pode ler as mensagens?</summary><p>Os dois participantes veem as mensagens aceitas pelo filtro. O servidor processa o texto para moderar e entregá-lo. O serviço usa memória temporária e não oferece criptografia de ponta a ponta.</p></details>
+            <details><summary>O que acontece se minha conexão cair?</summary><p>Você pode retomar na mesma página por até 20 segundos após o servidor perceber a queda. Se o prazo passar, a conversa termina e o histórico é apagado.</p></details>
+            <details><summary>Posso procurar ajuda fora da conversa?</summary><p>Você pode falar com um adulto de confiança, buscar atendimento em uma UBS ou acessar os canais de apoio pelo botão Preciso de ajuda.</p></details>
+          </div>
+        </div>
+      </section>
+      </details>
+      <section class="container chamada">
+        <div class="selo"><span class="icone i-life-buoy" aria-hidden="true"></span></div>
+        <div><h2>Precisa de ajuda agora?</h2><p>Encontre apoio fora do chat e saiba onde buscar atendimento em uma emergência.</p></div>
+        <button class="botao primario" type="button" data-ajuda>Ver canais de ajuda</button>
+      </section>
+    </div>
+
+    <section class="container pagina-texto" data-pagina="/profissionais" hidden>
+      <h1>Apoio profissional</h1><p class="introducao">Canal de orientação com psicólogos previamente verificados pela equipe responsável.</p>
+      <p class="aviso-ia">Protótipo escolar: use apenas dados fictícios em demonstrações. Não é uma clínica nem serviço de emergência.</p>
+      <div class="grade-prof"><article class="cartao"><h2>Quero orientação</h2><p>Entre na fila exclusiva. Não informe dados pessoais no chat.</p><button class="botao primario" data-papel="apoio-prof" type="button">Buscar profissional</button></article>
+      <article class="cartao"><h2>Sou psicólogo(a)</h2><p>Cadastre-se e aguarde a conferência do CRP e da identidade. Após aprovação, entre com suas credenciais.</p><form id="prof-cadastro" class="form-prof"><label>Nome profissional<input name="nome" required maxlength="120" autocomplete="name"></label><label>CRP (00/00000)<input name="crp" required pattern="[0-9]{2}/[0-9]{3,7}" placeholder="00/00000"></label><label>E-mail profissional<input name="email" required type="email" maxlength="160" autocomplete="email"></label><label>Senha (mínimo 12 caracteres)<input name="senha" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><label class="opcao"><input type="checkbox" name="consentiu" required> Autorizo a análise destes dados para validação profissional.</label><button class="botao primario" type="submit">Enviar para análise</button></form><button class="botao contorno" data-papel="profissional" type="button">Entrar como profissional</button><p id="prof-retorno" role="status"></p></article></div>
+      <p><a href="https://cadastro.cfp.org.br/" target="_blank" rel="noopener noreferrer">Consultar cadastro oficial do CFP</a></p>
+    </section>
+    <section class="container pagina-texto" data-pagina="/sobre" hidden>
+      <p class="sobretitulo">SOBRE O PROJETO</p><h1>Escuta e acolhimento entre estudantes</h1>
+      <p class="introducao">O SAE (Sistema de Ajuda Estudantil) foi desenvolvido para o Hackathon do 3º ano do Ensino Médio, com foco na comunidade estudantil do IFPI Campus Piripiri.</p>
+      <p class="creditos-sobre">Desenvolvido por Guilherme Marques Carneiro e Carlos Eduardo Cruz da Costa.</p>
+       <div class="grade-cards">
+        <article class="cartao"><span class="selo"><i class="icone i-heart-handshake" aria-hidden="true"></i></span><h2>Por que o SAE existe?</h2><p>Dar a estudantes uma forma de pedir companhia para conversar e oferecer escuta a colegas. Decidir o que dizer, quanto compartilhar e quando parar faz parte dessa experiência.</p></article>
+        <article class="cartao"><span class="selo"><i class="icone i-shield-check" aria-hidden="true"></i></span><h2>O que acontece com os dados?</h2><p>Fila, salas e mensagens ficam em memória do servidor durante a participação. O sistema elimina o texto ao encerrar e registra somente contadores agregados de avaliações e motivos de denúncias.</p></article>
+        <article class="cartao"><span class="selo"><i class="icone i-life-buoy" aria-hidden="true"></i></span><h2>Quais são os limites?</h2><p>A conversa entre colegas não substitui psicólogos, profissionais de saúde ou serviços de emergência. A moderação por palavras-chave pode falhar e não faz diagnósticos nem aciona serviços de emergência.</p></article>
+      </div>
+      <button class="botao primario" type="button" data-ajuda>Ver canais de ajuda</button>
+    </section>
+
+    <section class="container pagina-texto" data-pagina="/bem-estar" hidden>
+      <p class="sobretitulo">RECURSOS EMOCIONAIS</p><h1>Espaço de Bem-Estar</h1>
+      <p class="introducao">Ideias para lidar com a rotina de estudos e perceber quando vale pedir ajuda.</p>
+      <article class="cartao respiracao" aria-labelledby="respiracao-titulo">
+        <div>
+          <p class="sobretitulo"><span class="icone i-wind" aria-hidden="true"></span> RESPIRAÇÃO GUIADA</p>
+          <h2 id="respiracao-titulo">Uma pausa para respirar</h2>
+          <p>Sente-se de um jeito confortável. Inspire devagar e solte o ar suavemente, sem prender a respiração. Acompanhe apenas se o ritmo for confortável e pare se sentir desconforto.</p>
+          <div class="acoes">
+            <button class="botao primario" type="button" id="resp-iniciar">Iniciar</button>
+            <button class="botao contorno" type="button" id="resp-pausar" disabled>Pausar</button>
+            <button class="botao contorno" type="button" id="resp-parar" disabled>Encerrar</button>
+          </div>
+        </div>
+        <div class="resp-circulo" id="resp-circulo"><span id="resp-fase" role="status">Tudo pronto</span><strong id="resp-tempo" aria-hidden="true"></strong></div>
+      </article>
+      <div class="grade-cards recursos">
+        <article class="cartao"><h2>Estresse acadêmico</h2><p>Liste o que precisa de atenção hoje e escolha apenas um primeiro passo. Faça uma pausa entre tarefas e observe quando sua rotina fica exigente demais.</p></article>
+        <article class="cartao"><h2>Ansiedade antes de provas</h2><p>Separe os materiais na véspera e comece pelas questões que você entende. Se ficar difícil se concentrar, faça uma pausa curta e retome no seu ritmo.</p></article>
+        <article class="cartao"><h2>Organização dos estudos</h2><p>Divida tarefas grandes em etapas pequenas, reserve horários realistas e deixe margem para imprevistos. Revise seu plano conforme o que funcionou.</p></article>
+        <article class="cartao"><h2>Importância do descanso</h2><p>Reserve tempo para dormir e para fazer algo de que gosta. Coloque pausas no planejamento da semana, principalmente nos dias mais cheios.</p></article>
+        <article class="cartao"><h2>Pressão escolar</h2><p>Converse com alguém de confiança sobre prazos, cobranças ou comparações. Você pode pedir ajuda para entender prioridades e negociar o que cabe na sua rotina.</p></article>
+        <article class="cartao"><h2>Quando procurar ajuda</h2><p>Se o sofrimento afetar sua rotina ou preocupar você, converse com um adulto de confiança ou procure um profissional de saúde. Estes conteúdos são educativos.</p><button class="botao contorno" type="button" data-ajuda>Canais de ajuda</button></article>
+      </div>
+    </section>
+
+    <section class="container estado-pagina" data-pagina="/fila" hidden>
+      <article class="cartao estado-card">
+        <span class="selo estado-selo"><i class="icone i-users-round" aria-hidden="true"></i></span>
+        <p class="sobretitulo">PAREAMENTO ANÔNIMO</p><h1>Buscando uma pessoa para conversar</h1>
+        <p id="fila-nome"></p>
+        <div class="espera" role="status"><span class="carregando" aria-hidden="true"></span><strong id="fila-posicao">Conectando…</strong></div>
+        <p id="fila-nota">O pareamento acontece automaticamente, por ordem de chegada.</p>
+        <button class="botao contorno" type="button" id="fila-cancelar">Cancelar busca</button>
+      </article>
+    </section>
+
+    <section class="container estado-pagina pagina-chat" data-pagina="/chat" hidden>
+      <article class="cartao chat" aria-labelledby="chat-parceiro">
+        <div class="chat-topo">
+          <span class="selo"><i class="icone i-user-round" aria-hidden="true"></i></span>
+          <div class="chat-identidade"><h1 id="chat-parceiro">Conversa privada</h1><p id="chat-status" class="chat-status" role="status">Conectando…</p><p id="chat-voce"></p></div>
+          <div class="chat-acoes" aria-label="Opções da conversa">
+            <button class="botao-icone" id="chamada-voz" type="button" aria-label="Chamada de voz" title="Chamada de voz" hidden><i class="icone i-phone" aria-hidden="true"></i></button>
+            <button class="botao-icone" id="chamada-video" type="button" aria-label="Chamada de vídeo" title="Chamada de vídeo" hidden><i class="icone i-video" aria-hidden="true"></i></button>
+            <button class="botao-icone" type="button" data-ajuda aria-label="Ajuda profissional" title="Ajuda profissional"><i class="icone i-life-buoy" aria-hidden="true"></i></button>
+            <button class="botao-icone" type="button" id="chat-denunciar" aria-label="Denunciar e encerrar" title="Denunciar e encerrar"><i class="icone i-flag" aria-hidden="true"></i></button>
+            <button class="botao-icone encerrar" type="button" id="chat-encerrar" aria-label="Encerrar conversa" title="Encerrar conversa"><i class="icone i-log-out" aria-hidden="true"></i><span>Encerrar</span></button>
+          </div>
+          <p id="chat-aviso-ia" class="aviso-ia" hidden>Você está conversando com um assistente virtual, não com uma pessoa. Ele pode cometer erros. Em situações de risco, procure ajuda humana.</p>
+        </div>
+        <aside class="cuidado" id="chat-cuidado" hidden aria-labelledby="cuidado-titulo">
+          <strong id="cuidado-titulo" role="alert">Você merece apoio neste momento.</strong>
+          <p>Procure um profissional de saúde ou um adulto de confiança. Em perigo imediato, ligue para o SAMU 192 ou procure emergência. O CVV (Centro de Valorização da Vida) atende gratuitamente, 24 horas, pelo 188.</p>
+          <div class="acoes"><a class="botao contorno" href="tel:+55188">Ligar 188</a><a class="botao contorno" href="https://www.cvv.org.br/" target="_blank" rel="noopener noreferrer">Acessar o CVV</a><button class="botao contorno" type="button" id="cuidado-fechar">Fechar aviso</button></div>
+        </aside>
+        <div class="mensagens" id="chat-rolagem" tabindex="0" aria-label="Histórico de mensagens">
+          <p class="chat-vazio" id="chat-vazio"><i class="icone i-lock-keyhole" aria-hidden="true"></i> Converse no seu ritmo e preserve seus dados pessoais.</p>
+          <ol id="chat-mensagens" role="log" aria-label="Mensagens"></ol>
+        </div>
+        <button class="botao contorno novas" type="button" id="chat-novas" hidden>Ver novas mensagens</button>
+        <p class="digitando" id="chat-digitando" role="status"></p>
+        <form id="chat-form" class="chat-form">
+          <label class="apenas-leitor" for="chat-texto">Sua mensagem</label>
+          <textarea id="chat-texto" maxlength="500" rows="2" placeholder="Escreva uma mensagem…" aria-describedby="chat-contador"></textarea>
+          <button class="botao primario chat-enviar" id="chat-enviar" type="submit" aria-label="Enviar"><i class="icone i-send" aria-hidden="true"></i><span>Enviar</span></button>
+          <small id="chat-contador">0/500</small>
+        </form>
+      </article>
+    </section>
+
+    <section class="container estado-pagina" data-pagina="/avaliacao" hidden>
+      <article class="cartao estado-card">
+        <span class="selo estado-selo"><i class="icone i-heart" aria-hidden="true"></i></span>
+        <p class="sobretitulo">AVALIAÇÃO OPCIONAL</p><h1>Conversa encerrada</h1>
+        <p id="avaliacao-motivo">As mensagens da conversa foram apagadas do sistema.</p>
+        <form id="avaliacao-form">
+          <fieldset><legend>Esta conversa ajudou você?</legend>
+            <label class="opcao"><input required type="radio" name="ajuda" value="sim"> Sim, ajudou bastante.</label>
+            <label class="opcao"><input type="radio" name="ajuda" value="parcial"> Ajudou parcialmente.</label>
+            <label class="opcao"><input type="radio" name="ajuda" value="nao"> Não ajudou.</label>
+          </fieldset>
+          <fieldset><legend>Nota de 1 a 5 estrelas</legend>
+            <div id="estrelas" class="estrelas">
+              <label><input required type="radio" name="estrelas" value="1" aria-label="1 estrela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2l-5-4.9 6.9-1z"/></svg><span>1</span></label>
+              <label><input type="radio" name="estrelas" value="2" aria-label="2 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2l-5-4.9 6.9-1z"/></svg><span>2</span></label>
+              <label><input type="radio" name="estrelas" value="3" aria-label="3 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2l-5-4.9 6.9-1z"/></svg><span>3</span></label>
+              <label><input type="radio" name="estrelas" value="4" aria-label="4 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2l-5-4.9 6.9-1z"/></svg><span>4</span></label>
+              <label><input type="radio" name="estrelas" value="5" aria-label="5 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2l-5-4.9 6.9-1z"/></svg><span>5</span></label>
+            </div>
+            <p class="nota-extremos"><span>Não ajudou</span><span>Muito útil</span></p>
+          </fieldset>
+          <p id="avaliacao-retorno" role="status"></p>
+          <button class="botao primario" type="submit">Enviar avaliação</button>
+        </form>
+        <a class="botao contorno" href="/" data-rota>Voltar ao início</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-grid">
+      <a class="marca" href="/" data-rota><span class="marca-simbolo"><span class="icone i-heart-handshake" aria-hidden="true"></span></span><span class="marca-nome">SAE<small>Sistema de Ajuda Estudantil</small></span></a>
+      <div class="rodape-creditos"><p>IFPI Campus Piripiri · Hackathon de Programação</p><p class="creditos-autores">Desenvolvido por Guilherme Marques Carneiro e Carlos Eduardo Cruz da Costa.</p></div>
+      <button class="botao contorno" type="button" data-ajuda>Canais de ajuda</button>
+    </div>
+  </footer>
+
+  <dialog id="regras" aria-labelledby="regras-titulo">
+    <div class="dialogo-titulo"><h2 id="regras-titulo">Combinados da conversa</h2><button class="botao-icone" type="button" data-fechar aria-label="Fechar"><i class="icone i-x" aria-hidden="true"></i></button></div>
+    <ul class="regras-lista">
+      <li>Trate a outra pessoa com respeito e preserve os limites da conversa.</li>
+      <li>Evite compartilhar nome, matrícula, telefone, endereço, senhas ou perfis pessoais.</li>
+      <li>Saia da conversa se ficar desconfortável. Em caso de abuso, use a opção de denunciar e encerrar.</li>
+      <li>A escuta entre colegas tem limites. Em situações de risco, procure um adulto de confiança, um profissional de saúde ou um serviço de emergência.</li>
+    </ul>
+    <p id="regras-ia" class="aviso-ia" hidden>O assistente local não é um profissional de saúde. Pode responder por regras simples quando o modelo de IA não estiver disponível. Não compartilhe informações pessoais.</p>
+    <details id="guia-ouvinte" open hidden>
+      <summary>Guia para ouvintes</summary>
+      <p>Escute sem julgar, demonstre empatia e respeite o ritmo da pessoa. Evite pedir dados pessoais, diagnosticar, indicar medicamentos ou prometer sigilo absoluto em situações de risco. Incentive a busca por ajuda profissional quando necessário.</p>
+      <ul><li>Estou aqui para ouvir você.</li><li>Obrigado por compartilhar isso comigo.</li><li>O que você está sentindo merece atenção.</li><li>Você gostaria de conversar mais sobre isso?</li><li>Você já pensou em procurar alguém de confiança?</li></ul>
+    </details>
+    <form id="regras-form">
+      <div id="prof-login" class="form-prof" hidden><label>CRP<input id="prof-crp" autocomplete="username" placeholder="00/00000" maxlength="12" disabled></label><label>Senha<input id="prof-senha" autocomplete="current-password" type="password" maxlength="128" disabled></label></div>
+      <label class="opcao"><input type="checkbox" id="aceite" required> Li e aceito os combinados.</label>
+      <div class="acoes"><button class="botao primario" id="regras-entrar" type="submit">Entrar na fila</button><button class="botao contorno" type="button" data-fechar>Voltar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="chamada-dialog" aria-labelledby="chamada-titulo"><div class="dialogo-titulo"><h2 id="chamada-titulo">Chamada</h2></div><p id="chamada-status" role="status"></p><p id="chamada-aviso">Voz e imagem podem identificar você. Chamadas externas usam um servidor de retransmissão Cloudflare. A moderação atua somente no texto. Não compartilhe dados pessoais nem grave.</p><div class="videos" id="chamada-videos" hidden><video id="video-remoto" autoplay playsinline></video><video id="video-local" autoplay playsinline muted></video></div><div class="acoes"><button class="botao primario" id="chamada-aceitar" type="button">Aceitar</button><button class="botao perigo" id="chamada-fim" type="button">Encerrar / recusar</button><button class="botao contorno" id="chamada-mudo" type="button" hidden>Silenciar</button><button class="botao contorno" id="chamada-camera" type="button" hidden>Desligar câmera</button></div></dialog>
+  <dialog id="ajuda" aria-labelledby="ajuda-titulo">
+    <div class="dialogo-titulo"><h2 id="ajuda-titulo">Canais de ajuda</h2><button class="botao-icone" type="button" data-fechar aria-label="Fechar"><i class="icone i-x" aria-hidden="true"></i></button></div>
+    <div class="canal"><h3>CVV — Centro de Valorização da Vida</h3><p>Apoio emocional gratuito por telefone, 24 horas por dia.</p><div class="acoes"><a class="botao primario" href="tel:+55188">Ligar 188</a><a class="botao contorno" href="https://www.cvv.org.br/" target="_blank" rel="noopener noreferrer">Visitar o site do CVV</a></div></div>
+    <div class="canal"><h3>Em perigo imediato</h3><p>Procure um pronto-socorro ou ligue para o SAMU.</p><a class="botao contorno" href="tel:192">Ligar 192</a></div>
+    <div class="canal"><h3>Apoio no dia a dia</h3><p>Converse com um adulto de confiança, procure um profissional de saúde ou peça orientação à equipe de assistência estudantil do campus.</p></div>
+  </dialog>
+
+  <dialog id="confirmacao" aria-labelledby="confirmacao-titulo">
+    <div class="dialogo-titulo"><h2 id="confirmacao-titulo"></h2><button class="botao-icone" type="button" data-fechar aria-label="Fechar"><i class="icone i-x" aria-hidden="true"></i></button></div>
+    <p id="confirmacao-texto"></p>
+    <form id="confirmacao-form">
+      <label id="denuncia-motivo" hidden>Motivo da denúncia
+        <select name="motivo"><option value="">Selecione um motivo</option><option value="abuso">Ofensa, assédio ou ameaça</option><option value="privacidade">Compartilhamento de dados pessoais</option><option value="outro">Outro comportamento inadequado</option></select>
+      </label>
+      <div class="acoes"><button class="botao perigo" id="confirmacao-botao" type="submit"></button><button class="botao contorno" type="button" data-fechar>Voltar</button></div>
+    </form>
+  </dialog>
+  <div class="notificacao" id="notificacao" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="container">Ative o JavaScript para acessar a fila, a conversa e os recursos interativos.</p></noscript>
+</body>
+</html>

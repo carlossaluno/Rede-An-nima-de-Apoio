@@ -1,0 +1,42 @@
+@media (min-width: 480px) {
+  .container { width: min(100% - 3rem, 76rem); }
+  .botao-ajuda { padding-inline: .75rem; }
+  .botao-ajuda span + span { display: inline; }
+  .papel .botao { grid-column: 2; justify-self: start; }
+  .chamada { grid-template-columns: auto 1fr; padding: 1.4rem; }
+  .chamada .botao { grid-column: 2; }
+}
+
+@media (min-width: 768px) {
+  .container { width: min(100% - 4rem, 76rem); }
+  .hero-grid { grid-template-columns: 1fr 1fr; gap: clamp(1.8rem, 4vw, 3.6rem); }
+  .hero h1 { font-size: clamp(2.75rem, 6.1vw, 5rem); }
+  .hero-foto img { height: clamp(20rem, 34vw, 27.5rem); }
+  .hero-foto figcaption { bottom: 1rem; left: 1rem; font-size: .85rem; padding: .55rem .85rem; }
+  .entrada { grid-template-columns: 1fr 1fr; }
+  .papel { gap: .78rem 1rem; }
+  .passos, .grade-cards, .rodape-grid { grid-template-columns: repeat(3, 1fr); }
+  .rodape-grid { grid-template-columns: auto 1fr auto; gap: 1.5rem; justify-content: space-between; }
+  .rodape-grid p { text-align: center; }
+  .grade-info { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 3rem; }
+  .chamada { grid-template-columns: auto 1fr auto; gap: 1.25rem; }
+  .chamada .botao { grid-column: auto; }
+  .respiracao { grid-template-columns: 1fr minmax(13rem, .55fr); padding: 2rem; }
+}
+
+@media (min-width: 1024px) {
+  .barra-topo { min-height: 4.9rem; gap: 1.1rem; }
+  .menu, .menu.aberto { display: flex; position: static; align-items: center; gap: clamp(.1rem, .55vw, .55rem); background: none; padding: 0; border: 0; box-shadow: none; }
+  .menu-toggle { display: none; }
+  .topo-acoes { gap: .5rem; }
+  .hero { padding-bottom: 1.85rem; }
+  .entrada { gap: 1.2rem; }
+  .papel { gap: .78rem 1.12rem; }
+  .passos article { padding: 1.55rem; }
+}
+
+@media (min-width: 1440px) {
+  .container { width: min(100% - 6rem, 78rem); }
+  .hero-foto img { height: 28rem; }
+  .hero { padding-top: 4.75rem; }
+}

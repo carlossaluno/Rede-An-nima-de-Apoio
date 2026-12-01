@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sae-estudantil
+    runtime: docker
+    plan: free
+    healthCheckPath: /saude
+    envVars:
+      - key: ELO_IA_MODELO
+        value: ""
+      - key: ELO_CHAMADAS
+        value: "0"
+      - key: ELO_CHAMADAS_PUBLICAS
+        value: "0"
+      - key: ELO_PROF_DB
+        value: /app/privado/profissionais.sqlite

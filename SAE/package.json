@@ -1,0 +1,22 @@
+{
+  "name": "sae-estudantil",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "backend-node"
+  ],
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend-node/server.js",
+    "test:integracao": "node --test tests/integracao.test.js",
+    "test:navegador": "node --test tests/navegador.test.js",
+    "test:chamadas": "node --test tests/chamadas.test.js",
+    "test:publicacao": "node --test tests/turn.test.js tests/publicacao.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0",
+    "socket.io-client": "^4.8.1"
+  }
+}

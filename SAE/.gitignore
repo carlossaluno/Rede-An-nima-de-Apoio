@@ -1,0 +1,16 @@
+.env
+.venv/
+.tools/
+node_modules/
+__pycache__/
+.pytest_cache/
+test-results/
+*.pem
+*.key
+
+privado/
+.env.*
+!.env.example
+!.env.cloudflare.example
+!.env.local-cloudflare.example
+*.sqlite*
