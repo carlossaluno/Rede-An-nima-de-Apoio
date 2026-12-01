@@ -124,9 +124,9 @@ test("duas sessões independentes no Chrome trocam mensagens e limpam o chat", {
 
   await campoA.fill("Idiota. Quero morrer.");
   await campoA.press("Enter");
-  await a.getByText("Você merece apoio neste momento.").waitFor();
+  await a.getByText("Alerta crítico — você merece apoio neste momento.", {exact:true}).waitFor();
   await a.getByText("Sua mensagem não foi enviada.", { exact: false }).waitFor();
-  assert.equal(await b.getByText("Você merece apoio neste momento.").isVisible(), false);
+  assert.equal(await b.getByText("Alerta crítico — você merece apoio neste momento.", {exact:true}).isVisible(), false);
   assert.equal(await b.getByText("Idiota. Quero morrer.").isVisible(), false);
   await a.getByRole("button", { name: "Fechar aviso" }).click();
 
@@ -154,41 +154,18 @@ test("duas sessões independentes no Chrome trocam mensagens e limpam o chat", {
   await b.getByRole("button", { name: "Buscar apoio" }).waitFor();
 });
 
-test("chat de IA local no navegador sem outro usuário, responsivo e com avaliação", { timeout: 60000 }, async t => {
-  const url = await servidor(t, { ELO_IA_MODELO: "" });
+test("Check-in, localização opcional e ausência de chat IA", { timeout: 60000 }, async t => {
+  const url = await servidor(t);
   const browser = await navegador(t);
   const pagina = await browser.newPage({ viewport: { width: 375, height: 720 } });
-  pagina.setDefaultTimeout(6000);
   await pagina.goto(url);
-  await pagina.getByRole("button", { name: "Conversar com IA", exact: true }).click();
+  assert.equal(await pagina.getByRole("button", { name: "Conversar com IA" }).count(), 0);
+  await pagina.getByRole("button", { name: "Buscar apoio" }).click();
+  await pagina.locator("#humor-inicial").selectOption("ansioso");
+  await pagina.locator("#analise-consentimento").check();
+  await pagina.getByRole("button", { name: "Continuar sem localização" }).click();
   await pagina.getByRole("checkbox", { name: "Li e aceito os combinados." }).check();
-  await pagina.getByRole("button", { name: "Iniciar conversa com IA" }).click();
-  await pagina.getByRole("heading", { name: "SAE IA — Assistente virtual" }).waitFor();
-  await pagina.locator("#chat-aviso-ia").waitFor();
-  for (const largura of [320, 375, 480, 768, 1024, 1440, 1920]) {
-    const altura = largura < 500 ? 410 : 800;
-    await pagina.setViewportSize({ width: largura, height: altura });
-    await verificarLargura(pagina, largura);
-    const envio = await pagina.getByRole("button", { name: "Enviar", exact: true }).boundingBox();
-    assert.ok(envio.y + envio.height <= altura, "campo de envio fora do viewport");
-  }
-  await pagina.setViewportSize({ width: 375, height: 720 });
-  const campo = pagina.getByRole("textbox", { name: "Sua mensagem" });
-  await campo.fill("Estou preocupado com a prova.");
-  await campo.press("Enter");
-  await pagina.locator(".balao").getByText("As demandas escolares", { exact: false }).waitFor();
-  await campo.fill("Quero morrer.");
-  await campo.press("Enter");
-  await pagina.locator("#chat-cuidado").waitFor();
-  await pagina.locator(".balao").getByText("CVV atende", { exact: false }).waitFor();
-  await pagina.getByRole("button", { name: "Fechar aviso" }).click();
-  await pagina.getByRole("button", { name: "Encerrar conversa" }).click();
-  await pagina.getByRole("dialog").getByRole("button", { name: "Encerrar conversa" }).click();
-  await pagina.getByRole("heading", { name: "Conversa encerrada" }).waitFor();
-  assert.equal(await pagina.locator(".balao").count(), 0);
-  assert.equal(await campo.inputValue(), "");
-  await pagina.getByRole("radio", { name: "Sim, ajudou bastante." }).check();
-  await pagina.getByRole("radio", { name: "5 estrelas" }).check();
-  await pagina.getByRole("button", { name: "Enviar avaliação" }).click();
-  await pagina.getByText("Obrigado por avaliar.", { exact: false }).waitFor();
+  await pagina.getByRole("button", { name: "Entrar na fila" }).click();
+  await pagina.locator("#fila-nome").waitFor();
+  assert.ok(await pagina.locator("#fila-cancelar").isVisible());
 });

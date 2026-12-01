@@ -54,7 +54,7 @@ test("Node e Flask integram fila, chat, reconexão, encerramento e avaliação",
   ouvinte.on("cuidado", () => { cuidadosRecebidos++; });
   const cuidado = esperar(estudante, "cuidado");
   assert.equal((await chamar(estudante, "mensagem", { sala, texto: "Idiota. Quero morrer." })).codigo, "moderacao");
-  assert.deepEqual(await cuidado, {});
+  assert.deepEqual(await cuidado, { nivel: "critico" });
   const bloqueada = await chamar(estudante, "mensagem", { sala, texto: "<strong>marcação</strong>" });
   assert.equal(bloqueada.codigo, "moderacao");
   const recebida = esperar(ouvinte, "mensagem");
@@ -95,22 +95,21 @@ test("Node e Flask integram fila, chat, reconexão, encerramento e avaliação",
   assert.equal((await chamar(novo, "retomar", { token: fila.token })).codigo, "expirada");
 });
 
-test("IA local funciona sem outra pessoa, com moderação e encerramento", { timeout: 20000 }, async t => {
-  const url = await servidor(t, { ELO_IA_MODELO: "" });
+test("Análise privada e alerta crítico sem chat de IA", { timeout: 20000 }, async t => {
+  const url = await servidor(t);
   const a = await cliente(t, url);
-  const entrada = await chamar(a, "entrar", { papel: "estudante", modo: "ia", aceitou: true });
-  assert.equal(entrada.estado.tipo, "chat");
-  assert.equal(entrada.estado.ia, true);
-  const sala = entrada.estado.sala;
-  const resposta = esperar(a, "mensagem");
-  assert.equal((await chamar(a, "mensagem", { sala, texto: "Estou nervoso com a prova" })).ok, true);
-  assert.match((await resposta).texto, /Modo automático local/);
+  const b = await cliente(t, url);
+  assert.equal((await chamar(a, "entrar", { papel: "estudante", modo: "ia", aceitou: true })).ok, false);
+  await chamar(a, "entrar", { papel: "estudante", aceitou: true, humor: "ansioso", analise: true });
+  const par = esperar(a, "pareado");
+  await chamar(b, "entrar", { papel: "ouvinte", aceitou: true });
+  const { sala } = await par;
+  let sinaisB = 0; b.on("sinal_emocional", () => sinaisB++);
+  const sinal = esperar(a, "sinal_emocional");
+  assert.equal((await chamar(a, "mensagem", { sala, texto: "Estou triste, chorando e desanimada" })).ok, true);
+  assert.equal((await sinal).sinal, "triste");
+  assert.equal(sinaisB, 0);
   const cuidado = esperar(a, "cuidado");
-  const crise = esperar(a, "mensagem");
   assert.equal((await chamar(a, "mensagem", { sala, texto: "Quero morrer" })).ok, true);
-  await cuidado;
-  assert.match((await crise).texto, /188/);
-  const fim = esperar(a, "fim");
-  a.emit("encerrar", { sala }, () => {});
-  assert.equal((await fim).motivo, "encerrada");
+  assert.equal((await cuidado).nivel, "critico");
 });

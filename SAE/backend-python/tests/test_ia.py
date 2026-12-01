@@ -1,74 +1,54 @@
-import time
-from unittest.mock import patch
-
-from ia_local import CRISE, gerar_resposta
+"""Testes do classificador local e da proteção de dados."""
+from analise_emocional import analisar_emocao
+from moderation import Moderador
 from sessions import GerenciadorDeSessoes
 
 
-def abrir(n):
-    r = n.executar('entrar', {'papel': 'estudante', 'modo': 'ia', 'aceitou': True})
-    assert r['ok'] and r['estado']['ia'] and r['estado']['tipo'] == 'chat'
-    return r['token'], r['estado']['sala']
+def abrir(n, analise=True, humor="ansioso"):
+    a = n.executar("entrar", dict(papel="estudante", aceitou=True, humor=humor, analise=analise))
+    b = n.executar("entrar", dict(papel="ouvinte", aceitou=True))
+    return a["token"], b["token"], b["estado"]["sala"]
 
 
-def mensagem(n, token, sala, texto):
-    return n.executar('mensagem', dict(token=token, sala=sala, texto=texto))
+def enviar(n, a, sala, texto):
+    return n.executar("mensagem", dict(token=a, sala=sala, texto=texto))
 
 
-def resposta(n, token):
-    for _ in range(100):
-        avisos = n.executar('expirar', {})['avisos']
-        for a in avisos:
-            if a['evento'] == 'mensagem' and a['token'] == token:
-                return a['dados']['texto']
-        time.sleep(.01)
-    raise AssertionError('Sem resposta do assistente')
+def test_classificador_local():
+    assert analisar_emocao("Estou triste, chorando e desanimada") == "triste"
+    assert analisar_emocao("Estou ansiosa e nervosa com a prova") == "ansioso"
+    assert analisar_emocao("Oi") == "indefinido"
+    assert analisar_emocao("Não estou triste") == "indefinido"
 
 
-def test_chat_ia_independente_e_descarte(monkeypatch):
-    monkeypatch.setenv('ELO_IA_MODELO', '')
+def test_chat_ia_desativado():
     n = GerenciadorDeSessoes()
-    token, sala = abrir(n)
-    outro, outra_sala = abrir(n)
-    humano = n.executar('entrar', {'papel': 'estudante', 'aceitou': True})
-    assert humano['estado']['tipo'] == 'fila'
-    assert n.executar('entrar', {'papel': 'ouvinte', 'aceitou': True})['estado']['sala'] != sala
-    assert not mensagem(n, outro, sala, 'Oi')['ok']
-    assert mensagem(n, token, sala, 'Estou preocupado com a prova')['ok']
-    assert 'escolares' in resposta(n, token)
-    assert len(n.banco.historico(sala)) == 3
-    assert len(n.banco.historico(outra_sala)) == 1
-    n.executar('desconectar', {'token': token})
-    assert len(n.executar('retomar', {'token': token})['estado']['mensagens']) == 3
-    fim = n.executar('encerrar', {'token': token, 'sala': sala})
-    assert fim['ok'] and len(fim['avisos']) == 1 and fim['avisos'][0]['dados']['avaliacao']
-    assert not n.banco.historico(sala) and sala not in n.sessoes and token not in n.usuarios
-    assert n.banco.historico(outra_sala)
+    r = n.executar("entrar", dict(papel="estudante", modo="ia", aceitou=True))
+    assert not r["ok"] and not n.sessoes and not n.usuarios
 
 
-def test_moderacao_e_alerta_ia(monkeypatch):
-    monkeypatch.setenv('ELO_IA_MODELO', '')
+def test_checkin_analise_privada_e_descarte():
     n = GerenciadorDeSessoes()
-    token, sala = abrir(n)
-    r = mensagem(n, token, sala, 'Idiota. Quero morrer.')
-    assert not r['ok'] and any(a['evento'] == 'cuidado' for a in r['avisos'])
-    r = mensagem(n, token, sala, 'Quero morrer.')
-    assert r['ok'] and any(a['evento'] == 'cuidado' for a in r['avisos'])
-    assert any(a['evento'] == 'mensagem' and '188' in a['dados']['texto'] for a in r['avisos'])
-    assert len(n.banco.historico(sala)) == 3
+    a, b, sala = abrir(n)
+    assert n.executar("estado", {"token": a})["estado"]["humor_inicial"] == "ansioso"
+    assert n.executar("estado", {"token": b})["estado"]["humor_inicial"] == "prefiro"
+    r = enviar(n, a, sala, "Estou triste, chorando e desanimada")
+    assert r["ok"]
+    assert [x for x in r["avisos"] if x["evento"] == "sinal_emocional"] == [{"token": a, "evento": "sinal_emocional", "dados": {"sinal": "triste"}}]
+    assert n.executar("estado", {"token": b})["estado"]["sinal"] == "indefinido"
+    assert n.executar("encerrar", dict(token=a, sala=sala))["ok"]
+    assert a not in n.usuarios and b not in n.usuarios and not n.banco.historico(sala)
 
 
-def test_modelo_local_e_fallback(monkeypatch):
-    monkeypatch.setenv('ELO_IA_MODELO', 'qwen2.5:1.5b')
-    historico = [{'role': 'user', 'content': 'Estou triste'}]
-    with patch('ia_local.build_opener') as abrir_http:
-        resposta_http = abrir_http.return_value.open.return_value.__enter__.return_value
-        resposta_http.read.return_value = b'{"message":{"content":"O que aconteceu hoje?"}}'
-        assert gerar_resposta(historico) == 'O que aconteceu hoje?'
-        req = abrir_http.return_value.open.call_args.args[0]
-        assert req.full_url == 'http://127.0.0.1:11434/api/chat'
-        resposta_http.read.return_value = b'{"message":{"content":"idiota"}}'
-        assert gerar_resposta(historico).startswith('[Modo automático local]')
-        assert gerar_resposta([{'role': 'user', 'content': 'Quero morrer'}]) == CRISE
-        abrir_http.return_value.open.side_effect = OSError('offline')
-        assert gerar_resposta(historico).startswith('[Modo automático local]')
+def test_critico_independe_do_consentimento():
+    n = GerenciadorDeSessoes()
+    a, b, sala = abrir(n, analise=False)
+    r = enviar(n, a, sala, "Quero morrer")
+    assert r["ok"]
+    assert {"token": a, "evento": "cuidado", "dados": {"nivel": "critico"}} in r["avisos"]
+    assert not any(x["evento"] == "sinal_emocional" for x in r["avisos"])
+    assert not any(x["evento"] == "cuidado" and x["token"] == b for x in r["avisos"])
+    assert n.executar("estado", {"token": a})["estado"]["alerta_critico"]
+    assert not n.executar("estado", {"token": b})["estado"]["alerta_critico"]
+    assert Moderador().analisar("A morte da minha avó me deixou triste").risco
+    assert not Moderador().analisar("A morte da minha avó me deixou triste").critico

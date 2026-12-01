@@ -1,3 +1,7 @@
+# Atualização: análise emocional privada
+
+O chat com IA foi desativado nesta versão. As instruções antigas sobre conversar com a IA ou instalar Ollama não se aplicam mais. Veja [o novo protocolo](SAE/SEGURANCA_EMOCIONAL.md).
+
 # SAE — Sistema de Ajuda Estudantil
 
 Rede anônima de apoio emocional para estudantes, desenvolvida por Guilherme Marques Carneiro e Carlos Eduardo Cruz da Costa.

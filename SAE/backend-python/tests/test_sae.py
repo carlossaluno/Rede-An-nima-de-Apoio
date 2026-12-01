@@ -118,7 +118,7 @@ def test_alerta_privado_mesmo_quando_bloqueado(sistema):
     a, b, sala = par(nucleo)
     bloqueada = falar(nucleo, a, sala, "Idiota. Eu quero morrer.")
     assert bloqueada["codigo"] == "moderacao"
-    assert bloqueada["avisos"] == [{"token": a, "evento": "cuidado", "dados": {}}]
+    assert bloqueada["avisos"] == [{"token": a, "evento": "cuidado", "dados": {"nivel": "critico"}}]
     assert not nucleo.banco.historico(sala)
     desabafo = falar(nucleo, a, sala, "Eu quero morrer.")
     assert desabafo["ok"]

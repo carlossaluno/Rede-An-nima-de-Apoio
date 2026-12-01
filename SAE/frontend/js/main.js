@@ -1,5 +1,5 @@
 import { chamar, socket } from "./canal.js";
-import { iniciarChat, estadoChat, conexao, mensagem, digitando, cuidado, limparChat } from "./chat.js";
+import { iniciarChat, estadoChat, conexao, mensagem, digitando, cuidado, limparChat, sinalEmocional } from "./chat.js";
 import { configurarChamadas, limparChamada, mostrarChamadas } from "./chamadas.js";
 import { encerrarRespiracao } from "./bem-estar.js";
 
@@ -22,6 +22,53 @@ let entrando = false;
 let liberado = false;
 let avisoTimer;
 let rodada = 0;
+// Coordenadas ficam somente em memória, nunca em Socket.IO, cookies ou localStorage.
+let localizacao = null, tentativaLocal = 0;
+const localDialog = $("#local-dialog");
+function limparLocal(mensagem = "Não solicitada.") {
+  tentativaLocal++;
+  localizacao = null;
+  $("#chat-local").hidden = true;
+  $("#local-status").textContent = mensagem;
+  $("#local-dados").textContent = "Nenhuma localização disponível. Informe seu endereço ou ponto de referência ao socorro.";
+  $("#local-copiar").hidden = true;
+}
+function mostrarLocal() {
+  const atual = localizacao;
+  $("#local-dados").textContent = atual ? "Latitude: " + atual.latitude + " · Longitude: " + atual.longitude + " · Precisão aproximada: " + atual.precisao + " m. Confirme o endereço atual." : "Nenhuma localização disponível. Informe seu endereço ou ponto de referência ao socorro.";
+  $("#local-copiar").hidden = !atual;
+}
+$("#local-permitir").addEventListener("click", () => {
+  if (!navigator.geolocation || !window.isSecureContext) {
+    limparLocal("Localização indisponível neste navegador. Você pode continuar.");
+    return;
+  }
+  limparLocal("Solicitando sua autorização…");
+  const atual = tentativaLocal;
+  navigator.geolocation.getCurrentPosition(posicao => {
+    if (atual !== tentativaLocal) return;
+    localizacao = {latitude:posicao.coords.latitude.toFixed(5), longitude:posicao.coords.longitude.toFixed(5), precisao:Math.round(posicao.coords.accuracy)};
+    $("#chat-local").hidden = false;
+    $("#local-status").textContent = "Localização disponível apenas nesta página. Você pode apagá-la.";
+  }, () => {
+    if (atual === tentativaLocal) limparLocal("Não autorizada ou indisponível. Você pode continuar normalmente.");
+  }, {maximumAge:0,timeout:10000,enableHighAccuracy:false});
+});
+$("#local-recusar").addEventListener("click", () => limparLocal("Você escolheu continuar sem localização."));
+for (const seletor of ["#cuidado-local", "#chat-local"]) $(seletor).addEventListener("click", () => { mostrarLocal(); if (!localDialog.open) localDialog.showModal(); });
+$("#local-apagar").addEventListener("click", () => limparLocal("Localização apagada."));
+$("#local-copiar").addEventListener("click", async () => {
+  if (!localizacao) return;
+  try {
+    await navigator.clipboard.writeText($("#local-dados").textContent);
+    notificar("Localização copiada. Compartilhe somente com alguém de confiança ou socorro.");
+  } catch { notificar("Não foi possível copiar. Você pode ler as coordenadas na tela."); }
+});
+$("#humor-inicial").addEventListener("change", () => { $("#checkin-ajuda").hidden = $("#humor-inicial").value !== "urgente"; });
+$("#humor-final").addEventListener("change", () => {
+  $("#humor-retorno").textContent = $("#humor-final").value === "urgente" ? "Se houver perigo imediato, ligue 192 ou procure uma emergência e uma pessoa de confiança. CVV 188 para apoio emocional." : $("#humor-final").value === "prefiro" ? "" : "Obrigado por reservar um momento para perceber como você está. Você pode buscar apoio novamente quando quiser.";
+});
+regras.addEventListener("close", () => { if (!entrando && !token) limparLocal(); });
 
 function notificar(texto) {
   clearTimeout(avisoTimer);
@@ -120,6 +167,8 @@ function solicitarAba() {
 
 function soltarSessao() {
   rodada++;
+  limparLocal();
+  if (localDialog.open) localDialog.close();
   const tinhaEstado = estado?.tipo === "chat";
   token = estado = undefined;
   liberado = false;
@@ -150,6 +199,7 @@ function finalizar(dados) {
   if (estavaChat) {
     avaliacao = dados.avaliacao;
     $("#avaliacao-form").reset();
+    $("#humor-retorno").textContent = "";
     $("#avaliacao-retorno").textContent = "";
     marcarEstrelas();
     $("#avaliacao-motivo").textContent = frase;
@@ -175,7 +225,7 @@ function aplicarEstado(dados, seguir = false) {
     conexao(liberado, estado.parceiro_online);
     if (pareou || seguir || location.pathname === "/chat") {
       navegar("/chat", "replace", pareou || seguir);
-      if (pareou) notificar(dados.ia ? "O assistente virtual está pronto." : "Alguém foi encontrado. A conversa está pronta.");
+      if (pareou) notificar("Alguém foi encontrado. A conversa está pronta.");
     }
   } else {
     fila(dados);
@@ -197,8 +247,12 @@ for (const botao of document.querySelectorAll("[data-papel]")) {
     $("#aceite").checked = false;
     $("#guia-ouvinte").hidden = papel !== "ouvinte";
     $("#guia-ouvinte").open = papel === "ouvinte";
-    $("#regras-ia").hidden = papel !== "ia";
-    $("#regras-entrar").textContent = papel === "ia" ? "Iniciar conversa com IA" : "Entrar na fila";
+    limparLocal();
+    $("#humor-inicial").value = "prefiro";
+    $("#checkin-ajuda").hidden = true;
+    $("#analise-consentimento").checked = false;
+    $("#checkin-inicial").hidden = !["estudante","apoio-prof"].includes(papel);
+    $("#regras-entrar").textContent = "Entrar na fila";
     regras.showModal();
   });
 }
@@ -217,8 +271,10 @@ $("#regras-form").addEventListener("submit", async evento => {
     regras.close();
     $("#fila-cancelar").disabled = true;
     navegar("/fila");
-    const dados = { papel: ["ia","apoio-prof"].includes(papel) ? "estudante" : papel,
-      modo: papel === "ia" ? "ia" : ["apoio-prof","profissional"].includes(papel) ? "profissional" : "humano", aceitou: true };
+    const buscaApoio = ["estudante","apoio-prof"].includes(papel);
+    const dados = { papel: papel === "apoio-prof" ? "estudante" : papel,
+      modo: ["apoio-prof","profissional"].includes(papel) ? "profissional" : "humano", aceitou: true,
+      humor: buscaApoio ? $("#humor-inicial").value : "prefiro", analise: buscaApoio && $("#analise-consentimento").checked };
     if(papel === "profissional") { dados.crp = $("#prof-crp").value.trim(); dados.senha = $("#prof-senha").value; $("#prof-senha").value = ""; }
     const resposta = await chamar("entrar", dados, true);
     if (atual !== rodada) return;
@@ -314,9 +370,10 @@ socket.on("presenca", dados => {
   estado.parceiro_online = dados.online;
   conexao(liberado, dados.online);
 });
-socket.on("cuidado", () => {
+socket.on("sinal_emocional", dados => { if (estado?.tipo === "chat") sinalEmocional(dados.sinal); });
+socket.on("cuidado", dados => {
   if (estado?.tipo !== "chat") return;
-  cuidado();
+  cuidado(dados);
   if (location.pathname !== "/chat") navegar("/chat");
 });
 socket.on("fim", finalizar);
@@ -337,7 +394,7 @@ iniciarChat(async texto => {
   mensagem(resposta.mensagem);
   return true;
 }, () => {
-  if (liberado && estado?.tipo === "chat" && !estado.ia) chamar("digitando", { sala: estado.sala, ativo: true }).catch(() => {});
+  if (liberado && estado?.tipo === "chat") chamar("digitando", { sala: estado.sala, ativo: true }).catch(() => {});
 });
 
 function confirmar(denunciar) {
@@ -350,7 +407,6 @@ function confirmar(denunciar) {
   $("#confirmacao-botao").textContent = denunciar ? "Denunciar e encerrar" : "Encerrar conversa";
   $("#confirmacao-texto").textContent = denunciar
     ? "O motivo será contabilizado de forma agregada. A conversa será encerrada e as mensagens serão apagadas."
-    : estado?.ia ? "A conversa com o assistente será encerrada. O histórico será apagado do sistema e você poderá avaliar a conversa."
     : "Você e a outra pessoa sairão da sala. O histórico será apagado do sistema e você poderá avaliar a conversa.";
   confirmacao.showModal();
 }

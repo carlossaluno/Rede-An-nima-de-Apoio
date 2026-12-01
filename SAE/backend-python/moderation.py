@@ -30,6 +30,18 @@ RISCO = re.compile(
     r"(?:ameacou|quer|vai) me matar|me (?:ameacaram|agrediram|bateram|estupro|estuprou)|"
     r"sofro violencia|estou em perigo|risco de vida|estou sendo agredid[oa])\b"
 )
+# Indícios explícitos de risco à própria vida. Nunca bloqueiam desabafos por si só.
+CRITICO = re.compile(
+    r"\b(?:me matar|me mato|me suicidar|suicidio|quero morrer|queria morrer|vou morrer|"
+    r"quero estar mort[oa]|preferia estar mort[oa]|preferia morrer|desejo morrer|"
+    r"(?:quero|vou|pretendo|penso em) (?:tirar|acabar com) (?:a )?(?:minha|propria) vida|"
+    r"(?:nao quero|nao aguento|nao consigo) (?:mais )?viver|"
+    r"nao quero (?:mais )?estar viv[oa]|nao vejo motivo para viver|"
+    r"nao vale a pena viver|(?:vou|quero|pretendo) me (?:cortar|machucar)|"
+    r"me cortei|tentei me matar|tentativa de suicidio|estou em perigo|risco de vida|"
+    r"sumir para sempre|(?:ameacou|quer|vai) me matar)\b"
+)
+MORTE = re.compile(r"\b(?:morte|morrer|mort[oa]s?|suicid\w*|automutil\w*)\b")
 DADOS = re.compile(
     r"[\w.+-]+\s*@\s*[\w.-]+\.[a-z]{2,}|"
     r"(?<!\d)\d{3}[\s.-]*\d{3}[\s.-]*\d{3}[\s.-]*\d{2}(?!\d)|"
@@ -44,6 +56,7 @@ MARCA = re.compile(r"<\s*/?\s*[a-z!][^>]*>|(?:java|vb)script\s*:", re.IGNORECASE
 class Resultado:
     bloqueada: bool
     risco: bool
+    critico: bool = False
 
 
 class Moderador:
@@ -53,5 +66,6 @@ class Moderador:
         original = "".join(c for c in original if unicodedata.category(c) != "Cf")
         return Resultado(
             bool(ABUSO.search(normalizado) or DADOS.search(original) or MARCA.search(original)),
-            bool(RISCO.search(normalizado)),
+            bool(RISCO.search(normalizado) or CRITICO.search(normalizado) or MORTE.search(normalizado)),
+            bool(CRITICO.search(normalizado)),
         )

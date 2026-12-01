@@ -56,18 +56,13 @@
       <section class="container entrada" id="participar" aria-label="Escolha como participar">
         <article class="cartao papel estudante">
           <div class="selo"><span class="icone i-message-circle" aria-hidden="true"></span></div>
-          <div><h2>Preciso conversar</h2><p>Conversa anônima com outro estudante.</p></div>
+          <div><h2>Preciso conversar</h2><p>Converse anonimamente com um colega.</p></div>
           <button class="botao primario" type="button" data-papel="estudante">Buscar apoio</button>
         </article>
         <article class="cartao papel ouvinte">
           <div class="selo"><span class="icone i-ear" aria-hidden="true"></span></div>
           <div><h2>Quero ouvir</h2><p>Ofereça escuta a quem precisa.</p></div>
           <button class="botao secundario" type="button" data-papel="ouvinte">Oferecer apoio</button>
-        </article>
-        <article class="cartao papel assistente-ia">
-          <div class="selo"><span class="icone i-messages-square" aria-hidden="true"></span></div>
-          <div><h2>Conversar com IA</h2><p>Assistente virtual, sem fila de espera.</p></div>
-          <button class="botao secundario" type="button" data-papel="ia">Conversar com IA</button>
         </article>
         <article class="cartao papel profissional"><div class="selo"><span class="icone i-shield-check" aria-hidden="true"></span></div><div><h2>Apoio profissional</h2><p>Conheça o canal de profissionais verificados.</p></div><a class="botao contorno" href="/profissionais" data-rota>Ver opções</a></article>
       </section>
@@ -127,7 +122,7 @@
       <p class="creditos-sobre">Desenvolvido por Guilherme Marques Carneiro e Carlos Eduardo Cruz da Costa.</p>
        <div class="grade-cards">
         <article class="cartao"><span class="selo"><i class="icone i-heart-handshake" aria-hidden="true"></i></span><h2>Por que o SAE existe?</h2><p>Dar a estudantes uma forma de pedir companhia para conversar e oferecer escuta a colegas. Decidir o que dizer, quanto compartilhar e quando parar faz parte dessa experiência.</p></article>
-        <article class="cartao"><span class="selo"><i class="icone i-shield-check" aria-hidden="true"></i></span><h2>O que acontece com os dados?</h2><p>Fila, salas e mensagens ficam em memória do servidor durante a participação. O sistema elimina o texto ao encerrar e registra somente contadores agregados de avaliações e motivos de denúncias.</p></article>
+        <article class="cartao"><span class="selo"><i class="icone i-shield-check" aria-hidden="true"></i></span><h2>O que acontece com os dados?</h2><p>Fila, salas e mensagens ficam em memória do servidor durante a participação. O sistema elimina o texto e os sinais emocionais ao encerrar. A localização opcional permanece apenas no navegador até o fim da participação. Não há envio automático de socorro. Somente contadores agregados de avaliações e denúncias são registrados.</p></article>
         <article class="cartao"><span class="selo"><i class="icone i-life-buoy" aria-hidden="true"></i></span><h2>Quais são os limites?</h2><p>A conversa entre colegas não substitui psicólogos, profissionais de saúde ou serviços de emergência. A moderação por palavras-chave pode falhar e não faz diagnósticos nem aciona serviços de emergência.</p></article>
       </div>
       <button class="botao primario" type="button" data-ajuda>Ver canais de ajuda</button>
@@ -174,7 +169,7 @@
       <article class="cartao chat" aria-labelledby="chat-parceiro">
         <div class="chat-topo">
           <span class="selo"><i class="icone i-user-round" aria-hidden="true"></i></span>
-          <div class="chat-identidade"><h1 id="chat-parceiro">Conversa privada</h1><p id="chat-status" class="chat-status" role="status">Conectando…</p><p id="chat-voce"></p></div>
+          <div class="chat-identidade"><h1 id="chat-parceiro">Conversa privada</h1><p id="chat-status" class="chat-status" role="status">Conectando…</p><p id="chat-voce"></p><button class="botao contorno" id="chat-local" type="button" hidden>Localização de emergência</button></div>
           <div class="chat-acoes" aria-label="Opções da conversa">
             <button class="botao-icone" id="chamada-voz" type="button" aria-label="Chamada de voz" title="Chamada de voz" hidden><i class="icone i-phone" aria-hidden="true"></i></button>
             <button class="botao-icone" id="chamada-video" type="button" aria-label="Chamada de vídeo" title="Chamada de vídeo" hidden><i class="icone i-video" aria-hidden="true"></i></button>
@@ -182,12 +177,12 @@
             <button class="botao-icone" type="button" id="chat-denunciar" aria-label="Denunciar e encerrar" title="Denunciar e encerrar"><i class="icone i-flag" aria-hidden="true"></i></button>
             <button class="botao-icone encerrar" type="button" id="chat-encerrar" aria-label="Encerrar conversa" title="Encerrar conversa"><i class="icone i-log-out" aria-hidden="true"></i><span>Encerrar</span></button>
           </div>
-          <p id="chat-aviso-ia" class="aviso-ia" hidden>Você está conversando com um assistente virtual, não com uma pessoa. Ele pode cometer erros. Em situações de risco, procure ajuda humana.</p>
+          <div id="chat-emocional" class="emocional" hidden><strong>Meu momento</strong><span id="chat-humor"></span><span id="chat-sinal" role="status"></span><small>Estimativa textual privada, não um diagnóstico.</small></div>
         </div>
         <aside class="cuidado" id="chat-cuidado" hidden aria-labelledby="cuidado-titulo">
           <strong id="cuidado-titulo" role="alert">Você merece apoio neste momento.</strong>
-          <p>Procure um profissional de saúde ou um adulto de confiança. Em perigo imediato, ligue para o SAMU 192 ou procure emergência. O CVV (Centro de Valorização da Vida) atende gratuitamente, 24 horas, pelo 188.</p>
-          <div class="acoes"><a class="botao contorno" href="tel:+55188">Ligar 188</a><a class="botao contorno" href="https://www.cvv.org.br/" target="_blank" rel="noopener noreferrer">Acessar o CVV</a><button class="botao contorno" type="button" id="cuidado-fechar">Fechar aviso</button></div>
+          <p id="cuidado-texto">Procure um profissional de saúde ou adulto de confiança. Em perigo imediato, ligue 192 ou procure uma emergência. O CVV atende pelo 188.</p><p><small>O SAE não aciona socorro nem monitora sua localização. Não fique sozinho se houver perigo imediato.</small></p>
+          <div class="acoes"><a class="botao perigo" href="tel:192">SAMU 192</a><a class="botao contorno" href="tel:188">CVV 188</a><button class="botao contorno" id="cuidado-local" type="button">Minha localização</button><a class="botao contorno" href="https://www.cvv.org.br/" target="_blank" rel="noopener noreferrer">Acessar o CVV</a><button class="botao contorno" type="button" id="cuidado-fechar">Fechar aviso</button></div>
         </aside>
         <div class="mensagens" id="chat-rolagem" tabindex="0" aria-label="Histórico de mensagens">
           <p class="chat-vazio" id="chat-vazio"><i class="icone i-lock-keyhole" aria-hidden="true"></i> Converse no seu ritmo e preserve seus dados pessoais.</p>
@@ -210,6 +205,7 @@
         <p class="sobretitulo">AVALIAÇÃO OPCIONAL</p><h1>Conversa encerrada</h1>
         <p id="avaliacao-motivo">As mensagens da conversa foram apagadas do sistema.</p>
         <form id="avaliacao-form">
+          <fieldset><legend>Como você está agora?</legend><label for="humor-final">Seu sentimento (opcional, só nesta tela)</label><select id="humor-final"><option value="prefiro">Prefiro não responder</option><option value="bem">Bem</option><option value="neutro">Mais ou menos</option><option value="triste">Triste</option><option value="ansioso">Ansioso(a)</option><option value="sobrecarregado">Sobrecarregado(a)</option><option value="urgente">Preciso de ajuda urgente</option></select><p id="humor-retorno" role="status"></p><button class="botao contorno" type="button" data-ajuda>Buscar ajuda</button></fieldset>
           <fieldset><legend>Esta conversa ajudou você?</legend>
             <label class="opcao"><input required type="radio" name="ajuda" value="sim"> Sim, ajudou bastante.</label>
             <label class="opcao"><input type="radio" name="ajuda" value="parcial"> Ajudou parcialmente.</label>
@@ -249,19 +245,29 @@
       <li>Saia da conversa se ficar desconfortável. Em caso de abuso, use a opção de denunciar e encerrar.</li>
       <li>A escuta entre colegas tem limites. Em situações de risco, procure um adulto de confiança, um profissional de saúde ou um serviço de emergência.</li>
     </ul>
-    <p id="regras-ia" class="aviso-ia" hidden>O assistente local não é um profissional de saúde. Pode responder por regras simples quando o modelo de IA não estiver disponível. Não compartilhe informações pessoais.</p>
+    <p class="aviso-ia">O texto passa por moderação automática de segurança. A análise adicional de sinais emocionais é opcional, privada e pode falhar. Nenhuma conversa é enviada a serviços de IA externos.</p>
     <details id="guia-ouvinte" open hidden>
       <summary>Guia para ouvintes</summary>
       <p>Escute sem julgar, demonstre empatia e respeite o ritmo da pessoa. Evite pedir dados pessoais, diagnosticar, indicar medicamentos ou prometer sigilo absoluto em situações de risco. Incentive a busca por ajuda profissional quando necessário.</p>
       <ul><li>Estou aqui para ouvir você.</li><li>Obrigado por compartilhar isso comigo.</li><li>O que você está sentindo merece atenção.</li><li>Você gostaria de conversar mais sobre isso?</li><li>Você já pensou em procurar alguém de confiança?</li></ul>
     </details>
     <form id="regras-form">
+      <fieldset id="checkin-inicial" hidden><legend>Antes de conversar</legend>
+        <label for="humor-inicial">Como você está se sentindo neste momento?</label>
+        <select id="humor-inicial"><option value="prefiro">Prefiro não responder</option><option value="bem">Bem</option><option value="neutro">Mais ou menos</option><option value="triste">Triste</option><option value="ansioso">Ansioso(a)</option><option value="sobrecarregado">Sobrecarregado(a)</option><option value="urgente">Preciso de ajuda urgente</option></select>
+        <p id="checkin-ajuda" class="aviso-ia" hidden>Se houver perigo imediato, ligue para o SAMU 192 ou procure uma emergência e um adulto de confiança. O chat não envia socorro.</p>
+        <label class="opcao"><input type="checkbox" id="analise-consentimento"> Quero receber uma análise automática privada dos sinais emocionais no meu texto.</label>
+        <section class="localizacao-checkin" aria-labelledby="local-titulo"><h3 id="local-titulo">Localização para emergências (opcional)</h3><p>Saber onde você está pode ajudar ao pedir socorro. Se permitir, a localização fica somente na memória desta página, para você consultar ou copiar. Não será enviada ao servidor nem à outra pessoa. Você pode continuar sem permitir.</p>
+          <div class="acoes"><button class="botao contorno" id="local-permitir" type="button">Permitir localização</button><button class="botao contorno" id="local-recusar" type="button">Continuar sem localização</button></div><p id="local-status" role="status">Não solicitada.</p>
+        </section>
+      </fieldset>
       <div id="prof-login" class="form-prof" hidden><label>CRP<input id="prof-crp" autocomplete="username" placeholder="00/00000" maxlength="12" disabled></label><label>Senha<input id="prof-senha" autocomplete="current-password" type="password" maxlength="128" disabled></label></div>
       <label class="opcao"><input type="checkbox" id="aceite" required> Li e aceito os combinados.</label>
       <div class="acoes"><button class="botao primario" id="regras-entrar" type="submit">Entrar na fila</button><button class="botao contorno" type="button" data-fechar>Voltar</button></div>
     </form>
   </dialog>
 
+  <dialog id="local-dialog" aria-labelledby="local-dialog-titulo"><div class="dialogo-titulo"><h2 id="local-dialog-titulo">Localização para pedir ajuda</h2><button class="botao-icone" type="button" data-fechar aria-label="Fechar">×</button></div><p>Se houver perigo imediato, ligue 192 e informe seu endereço e pontos de referência. O SAE não envia sua localização a ninguém.</p><p id="local-dados" role="status"></p><div class="acoes"><button class="botao contorno" id="local-copiar" type="button" hidden>Copiar localização</button><button class="botao contorno" id="local-apagar" type="button">Apagar localização</button><a class="botao perigo" href="tel:192">Ligar 192</a></div></dialog>
   <dialog id="chamada-dialog" aria-labelledby="chamada-titulo"><div class="dialogo-titulo"><h2 id="chamada-titulo">Chamada</h2></div><p id="chamada-status" role="status"></p><p id="chamada-aviso">Voz e imagem podem identificar você. Chamadas externas usam um servidor de retransmissão Cloudflare. A moderação atua somente no texto. Não compartilhe dados pessoais nem grave.</p><div class="videos" id="chamada-videos" hidden><video id="video-remoto" autoplay playsinline></video><video id="video-local" autoplay playsinline muted></video></div><div class="acoes"><button class="botao primario" id="chamada-aceitar" type="button">Aceitar</button><button class="botao perigo" id="chamada-fim" type="button">Encerrar / recusar</button><button class="botao contorno" id="chamada-mudo" type="button" hidden>Silenciar</button><button class="botao contorno" id="chamada-camera" type="button" hidden>Desligar câmera</button></div></dialog>
   <dialog id="ajuda" aria-labelledby="ajuda-titulo">
     <div class="dialogo-titulo"><h2 id="ajuda-titulo">Canais de ajuda</h2><button class="botao-icone" type="button" data-fechar aria-label="Fechar"><i class="icone i-x" aria-hidden="true"></i></button></div>

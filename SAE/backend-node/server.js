@@ -61,7 +61,7 @@ async function iniciar() {
   }
 
   app.disable("x-powered-by");
-  app.use((_pedido, resposta, proximo) => { resposta.set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()"); proximo(); });
+  app.use((_pedido, resposta, proximo) => { resposta.set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(self)"); proximo(); });
   app.set("etag", false);
   app.use(helmet({
     strictTransportSecurity: tls || proxy ? undefined : false,

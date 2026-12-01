@@ -1,3 +1,7 @@
+# Atualização: análise emocional privada
+
+O chat com IA foi desativado nesta versão. As instruções antigas sobre conversar com a IA ou instalar Ollama não se aplicam mais. Veja [o novo protocolo](SEGURANCA_EMOCIONAL.md).
+
 # SAE — Sistema de Ajuda Estudantil — roteiro de 5 minutos
 
 **Desenvolvido por Guilherme Marques Carneiro e Carlos Eduardo Cruz da Costa.**
